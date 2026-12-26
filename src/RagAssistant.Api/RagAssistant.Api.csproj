@@ -1,0 +1,9 @@
+<Project Sdk="Microsoft.NET.Sdk.Web">
+  <ItemGroup>
+    <PackageReference Include="Swashbuckle.AspNetCore" Version="6.9.0" />
+  </ItemGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\RagAssistant.Application\RagAssistant.Application.csproj" />
+    <ProjectReference Include="..\RagAssistant.Infrastructure\RagAssistant.Infrastructure.csproj" />
+  </ItemGroup>
+</Project>
