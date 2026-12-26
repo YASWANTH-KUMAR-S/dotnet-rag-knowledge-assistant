@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>RAG Knowledge Assistant — Zero-Cost Live Playground</title>
+  <style>
+    :root { --bg:#070d1a; --panel:#0f172a; --border:#1e293b; --text:#e2e8f0; --muted:#94a3b8; --accent:#10b981; --purple:#a78bfa; }
+    * { box-sizing: border-box; }
+    body { margin:0; font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif; background:var(--bg); color:var(--text); line-height:1.6; }
+    .wrap { max-width: 1020px; margin: 0 auto; padding: 36px 20px 64px; }
+    .badge { display:inline-block; padding:4px 12px; border:1px solid #5b21b6; background:rgba(167,139,250,.12); color:#ddd6fe; border-radius:999px; font-size:12px; font-weight:600; }
+    h1 { font-size: 32px; margin: 14px 0 8px; }
+    .sub { color: var(--muted); max-width: 720px; }
+    .card { background:var(--panel); border:1px solid var(--border); border-radius:14px; padding:20px; margin-top:20px; }
+    textarea, input, button { font-family:inherit; background:#020617; color:var(--text); border:1px solid #334155; border-radius:8px; padding:10px 12px; font-size:14px; }
+    input, textarea { width:100%; }
+    button { background:var(--accent); color:#052e16; font-weight:700; border:none; cursor:pointer; padding:10px 16px; }
+    .row { display:flex; gap:10px; margin-top:10px; flex-wrap:wrap; }
+    .row input { flex:1; min-width:220px; }
+    pre { background:#020617; border:1px solid var(--border); border-radius:10px; padding:14px; overflow:auto; font-size:12.5px; color:#cbd5e1; white-space:pre-wrap; }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <span class="badge">.NET 8 • RAG • Duplicate Detection • Zero-Cost Local Mode</span>
+    <h1>RAG Knowledge Assistant Playground</h1>
+    <p class="sub">Interactive browser simulation mirroring the exact tokenization, cosine-similarity retrieval, grounded citations, and duplicate-detection algorithm implemented in C# (.NET 8) — 100% free with zero API keys.</p>
+
+    <div class="card">
+      <h3>1. Ask the Knowledge Base</h3>
+      <div class="row">
+        <input id="question" value="How should heavy document ingestion jobs run behind load balancers?" />
+        <button onclick="ask()">Retrieve &amp; Answer</button>
+      </div>
+      <pre id="askOut">Click "Retrieve &amp; Answer" to run cosine-similarity retrieval with citations.</pre>
+    </div>
+
+    <div class="card">
+      <h3>2. Duplicate Content Detection</h3>
+      <textarea id="dupText" rows="3">Documents are split with overlapping chunks and compared using cosine similarity to flag duplicates before publishing.</textarea>
+      <div class="row">
+        <button onclick="checkDup()">Check Similarity (&gt;= 0.45)</button>
+      </div>
+      <pre id="dupOut">Click "Check Similarity" to score candidate content against the knowledge base.</pre>
+    </div>
+  </div>
+  <script>
+    const docs = [
+      { id:'doc-1', title:'Multi-JWT Authentication Guide', source:'docs/auth.md', text:'Stateless Multi-JWT authentication inspects the issuer claim and routes validation to the matching tenant signing scheme. Avoid sticky sessions behind load balancers by keeping signing keys synchronized via environment secrets.' },
+      { id:'doc-2', title:'Async Background Ingestion Pattern', source:'docs/queues.md', text:'Heavy document import and embedding jobs should never block HTTP threads. Enqueue work onto a bounded channel locally or Azure Storage Queues and Service Bus in production, returning HTTP 202 Accepted immediately.' },
+      { id:'doc-3', title:'Duplicate Content Detection with Cosine Similarity', source:'docs/dedup.md', text:'Documents are split with overlapping sliding-window chunking, converted to L2-normalized embedding vectors, and compared with cosine similarity. Scores above 0.65 flag potential duplicates before publishing.' }
+    ];
+    function tokens(s) { return (s.toLowerCase().match(/[a-z0-9]+/g) || []).filter(t => t.length > 2); }
+    function sim(a, b) {
+      const ta = new Set(tokens(a)); const tb = new Set(tokens(b));
+      if (!ta.size || !tb.size) return 0;
+      let hit = 0; ta.forEach(t => { if (tb.has(t)) hit++; });
+      return hit / Math.sqrt(ta.size * tb.size);
+    }
+    function ask() {
+      const q = document.getElementById('question').value;
+      const ranked = docs.map(d => ({ ...d, score: Number(sim(q, d.text).toFixed(4)) })).sort((a,b) => b.score - a.score).slice(0, 2);
+      document.getElementById('askOut').textContent = JSON.stringify({
+        answer: ranked[0].score > 0 ? `Based on ${ranked[0].title} (score ${ranked[0].score}): ${ranked[0].text}` : 'No matching snippet found.',
+        provider: 'zero-cost browser retrieval mirror',
+        citations: ranked
+      }, null, 2);
+    }
+    function checkDup() {
+      const text = document.getElementById('dupText').value;
+      const matches = docs.map(d => ({ title:d.title, source:d.source, similarity: Number(sim(text, d.text).toFixed(4)) }))
+        .filter(m => m.similarity >= 0.45).sort((a,b) => b.similarity - a.similarity);
+      document.getElementById('dupOut').textContent = JSON.stringify({ hasPotentialDuplicate: matches.length > 0, matches }, null, 2);
+    }
+  </script>
+</body>
+</html>

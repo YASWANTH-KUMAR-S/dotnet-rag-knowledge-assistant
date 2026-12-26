@@ -1,0 +1,12 @@
+services:
+  - type: web
+    name: dotnet-rag-knowledge-assistant
+    runtime: docker
+    plan: free
+    region: singapore
+    healthCheckPath: /health/ready
+    envVars:
+      - key: ASPNETCORE_ENVIRONMENT
+        value: Production
+      - key: ASPNETCORE_URLS
+        value: http://0.0.0.0:8080
