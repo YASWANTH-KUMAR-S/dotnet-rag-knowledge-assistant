@@ -1,0 +1,5 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <ItemGroup>
+    <ProjectReference Include="..\RagAssistant.Domain\RagAssistant.Domain.csproj" />
+  </ItemGroup>
+</Project>
